@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOMEEX</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#101827;
+  color:white;
+  padding:22px;
+}
+header{margin-bottom:25px}
+h1{font-size:30px;margin:0;color:#65d6ff}
+p{color:#aab7ca}
+.status{
+  background:#1d2b40;
+  padding:16px;
+  border-radius:14px;
+  margin-bottom:20px;
+}
+.devices{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.device{
+  background:#1d2b40;
+  padding:20px;
+  border-radius:16px;
+}
+.device h3{margin-top:0}
+button{
+  border:0;
+  border-radius:10px;
+  padding:11px 20px;
+  background:#65d6ff;
+  color:#101827;
+  font-weight:bold;
+}
+input{
+  width:100%;
+  padding:13px;
+  border-radius:10px;
+  border:0;
+  margin:10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>HOMEEX</h1>
+<p>Smart Living. Simple Control.</p>
+</header>
+
+<div class="status">
+<h3>ESP32 Connection</h3>
+<p id="connection">Demo Mode Active</p>
+<input id="ip" placeholder="Enter ESP32 IP Address">
+<button onclick="connectESP()">Connect</button>
+</div>
+
+<div class="devices">
+
+<div class="device">
+<h3>💡 Living Room Light</h3>
+<p id="light">OFF</p>
+<button onclick="toggle('light')">Toggle</button>
+</div>
+
+<div class="device">
+<h3>🌀 Fan</h3>
+<p id="fan">OFF</p>
+<button onclick="toggle('fan')">Toggle</button>
+</div>
+
+<div class="device">
+<h3>🛏️ Bedroom Light</h3>
+<p id="bedroom">OFF</p>
+<button onclick="toggle('bedroom')">Toggle</button>
+</div>
+
+<div class="device">
+<h3>🔌 Other Device</h3>
+<p id="other">OFF</p>
+<button onclick="toggle('other')">Toggle</button>
+</div>
+
+</div>
+
+<script>
+let states={
+ light:false,
+ fan:false,
+ bedroom:false,
+ other:false
+};
+
+let espIP="";
+
+function toggle(device){
+ states[device]=!states[device];
+
+ document.getElementById(device).innerText=
+ states[device]?"ON":"OFF";
+
+ if(espIP){
+  fetch("http://"+espIP+"/api/device/"+device,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    state:states[device]?"on":"off"
+   })
+  }).catch(()=>{});
+ }
+}
+
+function connectESP(){
+ espIP=document.getElementById("ip").value.trim();
+
+ if(!espIP){
+  alert("Enter ESP32 IP Address");
+  return;
+ }
+
+ document.getElementById("connection").innerText=
+ "IP saved: "+espIP+" (connection not verified)";
+}
+</script>
+
+</body>
+</html>
